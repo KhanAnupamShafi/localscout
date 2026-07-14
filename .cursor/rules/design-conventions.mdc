@@ -1,0 +1,40 @@
+---
+description: Brand-first design conventions — tokens, typography, motion, and responsive layout
+alwaysApply: true
+---
+
+# Design Conventions
+
+Design to LocalScout's "Cartographic Discovery" brand (wayfinding/technical-humanist, per `DESIGN.md`), not a generic SaaS look. Reference `context/ui-tokens.md` and `context/ui-registry.md`, and reuse existing components before building new UI.
+
+## Tokens and components
+
+- Use the semantic tokens (`--color-*`, `--spacing-*`, `--radius-*`, `--text-*`, `--font-*`) declared in `apps/web/app/globals.css` per `context/ui-tokens.md`. Token names are role-based (`primary`, `on-surface`, `paper`), never hue-based.
+- Never hardcode hex colors, arbitrary spacing (`p-[13px]`), or one-off radii — if a value feels missing, it belongs in `ui-tokens.md` first.
+- Prefer existing shared components from `context/ui-registry.md`; extend them rather than duplicating patterns.
+
+```tsx
+// ❌ BAD
+<div className="bg-[#005645] p-[18px] rounded-3xl" />
+
+// ✅ GOOD
+<div className="bg-primary p-[var(--spacing-lg)] rounded-xl" />
+```
+
+## Typography and color
+
+- Three typefaces, each with one job: `--font-display` (Space Grotesk, headlines), `--font-body` (Public Sans, body copy), `--font-mono` (IBM Plex Mono, coordinates/distances/timestamps).
+- Three brand roles, not one accent: `primary` (Trail — matches, primary actions, "Open Now"), `secondary` (Waymark — ratings only), `tertiary` (Mapline — geospatial data only). Never combine `primary` and `tertiary` on the same element; never use `secondary`/`tertiary` for selection states — use `primary`.
+- Use the typography roles (`display`, `headline-lg`, `body-base`, `utility-mono`, `caption`, etc.) for hierarchy — size and weight, not extra colors or shadows.
+
+## Layout and motion
+
+- Brand-first hierarchy: clear headings, restrained whitespace, content over chrome.
+- Flat by default — depth comes from tonal surfaces (`surface`, `surface-container-*`) and `border`, not shadows. The single exception is `--shadow-match-stub`, reserved for the Match Stub component.
+- Restrained motion: `duration-fast`/`duration-normal` for standard transitions, `duration-slow` ceiling. No decorative animations. Resolve to `duration-instant` under `prefers-reduced-motion`.
+- No hero cards, gradient banners, or oversized rounded corners. Shape scale is `radius-sm`(2px)/`radius-default`(4px)/`radius-md`(6px) for utility elements (badges, buttons, inputs) and `radius-lg`(8px)/`radius-xl`(12px) for containers/cards. `radius-xl` is the max unless a new token is added to `ui-tokens.md`.
+
+## Responsive
+
+- Design desktop-first (12-column fluid grid, capped at `desktop-max-width`), then adapt downward to a single mobile column with `margin-mobile` side margins — per `context/ui-rules.md`.
+- Before finishing UI work, verify layout in preview at mobile and desktop widths.
