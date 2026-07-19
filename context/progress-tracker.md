@@ -31,13 +31,13 @@ Update this file whenever a feature is completed.
 Monorepo scaffold
 
 **Last Completed:**
-None
+NestJS API scaffold (`apps/api`): ConfigModule, Swagger, `/api/health`, Drizzle wiring
 
 **Next Task:**
-Next.js App Router setup
+Docker Compose infrastructure (Step 4)
 
 **Overall Progress:**
-0%
+~40%
 
 ---
 
@@ -45,9 +45,9 @@ Next.js App Router setup
 
 | Task                     | Status |
 | ------------------------ | ------ |
-| Monorepo scaffold        | ⬜     |
-| Next.js App Router setup | ⬜     |
-| NestJS API setup         | ⬜     |
+| Monorepo scaffold        | ✅     |
+| Next.js App Router setup | ✅     |
+| NestJS API setup         | ✅     |
 | Docker Compose           | ⬜     |
 | PostgreSQL + Redis       | ⬜     |
 | Enable pgvector          | ⬜     |
@@ -189,7 +189,9 @@ Example:
 
 | Date       | Decision                                                                      |
 | ---------- | ----------------------------------------------------------------------------- |
-| YYYY-MM-DD | Search ranking weights moved to configuration instead of hardcoded constants. |
+| 2026-07-15 | Switched package manager from npm workspaces to **pnpm** (`pnpm-workspace.yaml`, root `packageManager: pnpm@10.30.0`). Default pnpm linker (not `node-linker=hoisted`). |
+| 2026-07-15 | **Next.js 16.3.0-preview.6** + `experimental.useTypeScriptCli: true` required for **TypeScript 7.0.2** — TS 7 removed `lib/typescript.js`; Next 16.2.10 auto-install loop was a symptom, not a pnpm/npm issue. |
+| 2026-07-19 | **API config/database scaffold:** Zod env in `src/config/` with `configuration.ts` loader; `DatabaseService` + typed `drizzle.ts` in `src/database/`; drizzle.config reuses `envSchema`; removed `common/config` and token-based `DRIZZLE`/`PG_POOL` providers. |
 
 Once a decision becomes permanent architecture, move it into
 `architecture.md` and remove it from this section.

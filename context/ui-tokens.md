@@ -39,14 +39,20 @@ apps/web/app/globals.css
 using the `@theme` directive.
 
 ```tsx
-// Correct
-className="bg-paper text-on-surface border-border"
+// Correct — @theme utilities (preferred for namespaced tokens)
+className="bg-paper text-on-surface border-border p-lg text-body-base-size"
 
-// Never
+// Correct — parenthetical when token is outside a Tailwind namespace
+className="max-w-(--desktop-max-width) leading-(--text-body-base-leading)"
+
+// Never — hardcoded hex
 className="bg-[#EEF0EA]"
 
-// Never
+// Never — raw Tailwind palette
 className="bg-green-600"
+
+// Never — v3-style var() arbitrary when a theme utility exists
+className="mt-[var(--spacing-sm)]"
 ```
 
 Never define design tokens in `tailwind.config.ts`.

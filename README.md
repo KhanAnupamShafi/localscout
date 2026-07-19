@@ -1,8 +1,8 @@
 # LocalScout
 
-> **AI-powered local business discovery** inspired by Yelp and Google Maps, built around **natural-language search** instead of traditional keyword matching.
+> **AI-powered local business discovery** inspired by Yelp and Google Maps, combining **hybrid search** with **retrieval-augmented generation (RAG)** to understand natural-language queries and explain every result.
 
-LocalScout combines **semantic vector search**, **PostgreSQL full-text search**, and **PostGIS geospatial filtering** so users can search naturally:
+LocalScout combines **hybrid search** — semantic vector search, PostgreSQL full-text search, and PostGIS geospatial filtering — with **retrieval-augmented generation (RAG)** for grounded AI explanations and summaries, so users can search naturally:
 
 > _"quiet café with wifi for remote work"_
 
@@ -13,12 +13,10 @@ Instead of matching only keywords, LocalScout understands **meaning**, **locatio
 ## Features
 
 - Natural-language business search
-- Semantic vector search with AI embeddings
-- Geospatial filtering with PostGIS
+- Hybrid search (semantic vector search + full-text search + geospatial filtering)
+- Retrieval-Augmented Generation (RAG) for grounded AI-generated summaries and search explanations
 - Reviews and ratings
 - Business ownership & claim workflow
-- AI-generated business summaries and search explanations
-- Hybrid search (semantic + full-text + location)
 - Admin moderation and analytics
 - Queue-driven AI pipelines using BullMQ
 
@@ -42,6 +40,44 @@ Next.js
 
 ---
 
+# Hybrid Search + RAG
+
+LocalScout uses a hybrid retrieval pipeline instead of relying solely on an LLM.
+
+1. The user's natural-language query is converted into an embedding.
+2. Semantic similarity search retrieves relevant businesses using pgvector.
+3. PostgreSQL full-text search improves keyword precision.
+4. PostGIS filters businesses by geographic constraints.
+5. The retrieved businesses and reviews become context for an LLM using Retrieval-Augmented Generation (RAG).
+6. The LLM generates grounded search explanations and business summaries based on that retrieved context — falling back to structured, metadata-based explanations when LLM generation is skipped or unavailable.
+
+```
+User Query
+     │
+     ▼
+  Next.js
+     │
+     ▼
+NestJS Search Service
+     │
+     ├── PostgreSQL Full-Text Search
+     ├── pgvector (semantic similarity)
+     └── PostGIS (geospatial filtering)
+     │
+     ▼
+Retrieved Businesses & Reviews (context)
+     │
+     ▼
+OpenAI — RAG (explanations & summaries)
+     │
+     ▼
+API Response
+```
+
+This approach combines the precision of structured search with the flexibility of large language models while reducing hallucinations.
+
+---
+
 # Tech Stack
 
 | Layer          | Technology                                                                                      |
@@ -50,7 +86,7 @@ Next.js
 | Backend        | NestJS, TypeScript, Drizzle ORM, Swagger                                                        |
 | Database       | PostgreSQL, PostGIS, pgvector                                                                   |
 | Cache / Queue  | Redis, BullMQ                                                                                   |
-| AI             | OpenAI (Embeddings, Summaries, Search Explanations), Langfuse                                   |
+| AI             | OpenAI (Embeddings, RAG-Powered Search Explanations, Summaries), Langfuse                       |
 | Observability  | OpenTelemetry, Langfuse                                                                         |
 | Infrastructure | Docker Compose                                                                                  |
 

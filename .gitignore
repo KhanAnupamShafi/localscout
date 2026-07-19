@@ -98,5 +98,6 @@ skills-lock.json
 # ---------------------------------------------------------------------------
 .cursor/skills/
 .agents/skills/
+memory.md
 
 

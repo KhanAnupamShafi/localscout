@@ -1,0 +1,232 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme {
+  /* Font families */
+  --font-display: "Space Grotesk", sans-serif;
+  --font-body: "Public Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  /* Ink & Paper */
+  --color-paper: #eef0ea;
+  --color-background: #f2fcf5;
+  --color-on-background: #151d1a;
+  --color-ink-muted: #5b655e;
+  --color-border: #d8dbd2;
+  --color-admin-surface: #f4f5f1;
+
+  /* Tonal surfaces */
+  --color-surface: #ffffff;
+  --color-surface-dim: #d2dcd6;
+  --color-surface-bright: #f2fcf5;
+  --color-surface-variant: #dbe5de;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #ecf6ef;
+  --color-surface-container: #e6f0ea;
+  --color-surface-container-high: #e1ebe4;
+  --color-surface-container-highest: #dbe5de;
+  --color-on-surface: #151d1a;
+  --color-on-surface-variant: #3f4945;
+  --color-inverse-surface: #29322e;
+  --color-inverse-on-surface: #e9f3ec;
+  --color-outline: #6f7975;
+  --color-outline-variant: #bec9c4;
+  --color-surface-tint: #186a57;
+
+  /* Primary */
+  --color-primary: #005645;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #1f6f5c;
+  --color-on-primary-container: #a3efd7;
+  --color-inverse-primary: #8ad5be;
+  --color-primary-fixed: #a5f2d9;
+  --color-primary-fixed-dim: #8ad5be;
+  --color-on-primary-fixed: #002019;
+  --color-on-primary-fixed-variant: #005141;
+
+  /* Secondary */
+  --color-secondary: #875200;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #fead48;
+  --color-on-secondary-container: #6f4300;
+  --color-secondary-fixed: #ffddba;
+  --color-secondary-fixed-dim: #ffb866;
+  --color-on-secondary-fixed: #2b1700;
+  --color-on-secondary-fixed-variant: #673d00;
+
+  /* Tertiary */
+  --color-tertiary: #2e4e69;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #476682;
+  --color-on-tertiary-container: #c8e3ff;
+  --color-tertiary-fixed: #cde5ff;
+  --color-tertiary-fixed-dim: #aacaea;
+  --color-on-tertiary-fixed: #001d32;
+  --color-on-tertiary-fixed-variant: #2a4a64;
+
+  /* Error */
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  /* Typography roles */
+  --text-display-size: 49px;
+  --text-display-weight: 700;
+  --text-display-leading: 1.2;
+  --text-display-tracking: -0.02em;
+  --text-headline-lg-size: 39px;
+  --text-headline-lg-weight: 600;
+  --text-headline-lg-leading: 1.2;
+  --text-headline-lg-mobile-size: 31px;
+  --text-headline-lg-mobile-weight: 600;
+  --text-headline-lg-mobile-leading: 1.2;
+  --text-headline-md-size: 31px;
+  --text-headline-md-weight: 600;
+  --text-headline-md-leading: 1.2;
+  --text-headline-sm-size: 25px;
+  --text-headline-sm-weight: 500;
+  --text-headline-sm-leading: 1.3;
+  --text-body-lg-size: 20px;
+  --text-body-lg-weight: 400;
+  --text-body-lg-leading: 1.5;
+  --text-body-base-size: 16px;
+  --text-body-base-weight: 400;
+  --text-body-base-leading: 1.5;
+  --text-body-sm-size: 14px;
+  --text-body-sm-weight: 400;
+  --text-body-sm-leading: 1.4;
+  --text-utility-mono-size: 14px;
+  --text-utility-mono-weight: 450;
+  --text-utility-mono-leading: 1.2;
+  --text-utility-mono-tracking: 0.02em;
+  --text-caption-size: 12px;
+  --text-caption-weight: 500;
+  --text-caption-leading: 1.2;
+  --text-caption-tracking: 0.04em;
+
+  /* Radius */
+  --radius-sm: 2px;
+  --radius-default: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-full: 9999px;
+
+  /* Spacing */
+  --spacing-base: 8px;
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --gutter-mobile: 16px;
+  --margin-mobile: 16px;
+
+  /* Motion */
+  --duration-instant: 0ms;
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --duration-slow: 250ms;
+  --ease-default: ease-out;
+  --ease-enter: ease-out;
+  --ease-exit: ease-in;
+
+  /* Elevation */
+  --shadow-match-stub: 0 4px 12px rgba(27, 36, 32, 0.08);
+
+  /* Focus */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* Layering */
+  --z-dropdown: 10;
+  --z-sticky: 20;
+  --z-sidebar: 30;
+  --z-modal: 40;
+  --z-toast: 50;
+
+  /* Iconography */
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-stroke: 2px;
+
+  /* Accessibility */
+  --touch-target-min: 44px;
+  --contrast-min: 4.5;
+
+  /* Layout */
+  --desktop-max-width: 1200px;
+
+  /* Breakpoints */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+/*
+ * shadcn/ui token adapter — maps shadcn CSS variables onto LocalScout semantic
+ * tokens. Values are references only; hex lives in @theme above.
+ */
+:root {
+  --background: var(--color-background);
+  --foreground: var(--color-on-background);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-on-surface);
+  --popover: var(--color-surface-container-lowest);
+  --popover-foreground: var(--color-on-surface);
+  --primary: var(--color-primary);
+  --primary-foreground: var(--color-on-primary);
+  --secondary: var(--color-secondary);
+  --secondary-foreground: var(--color-on-secondary);
+  --muted: var(--color-surface-container);
+  --muted-foreground: var(--color-on-surface-variant);
+  --accent: var(--color-primary-container);
+  --accent-foreground: var(--color-on-primary-container);
+  --destructive: var(--color-error);
+  --destructive-foreground: var(--color-on-error);
+  --border: var(--color-border);
+  --input: var(--color-outline-variant);
+  --ring: var(--color-primary);
+  --radius: var(--radius-default);
+}
+
+@theme inline {
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: var(--duration-instant) !important;
+    transition-duration: var(--duration-instant) !important;
+  }
+}

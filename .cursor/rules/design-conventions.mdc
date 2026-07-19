@@ -14,11 +14,14 @@ Design to LocalScout's "Cartographic Discovery" brand (wayfinding/technical-huma
 - Prefer existing shared components from `context/ui-registry.md`; extend them rather than duplicating patterns.
 
 ```tsx
-// ❌ BAD
-<div className="bg-[#005645] p-[18px] rounded-3xl" />
+// ❌ BAD — v3-style arbitrary var syntax (Biome suggestCanonicalClasses flags this)
+<div className="bg-[#005645] p-[var(--spacing-lg)] rounded-3xl" />
 
-// ✅ GOOD
-<div className="bg-primary p-[var(--spacing-lg)] rounded-xl" />
+// ✅ GOOD — @theme utilities (preferred when token is in a Tailwind namespace)
+<div className="bg-primary p-lg rounded-xl text-body-lg-size" />
+
+// ✅ OK — parenthetical only when token is outside a Tailwind namespace
+<div className="max-w-(--desktop-max-width) leading-(--text-display-leading)" />
 ```
 
 ## Typography and color

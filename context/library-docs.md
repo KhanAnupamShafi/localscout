@@ -67,15 +67,13 @@ Used only inside repositories.
 
 ## Project Pattern
 
-_To be documented after implementation._
-
-Example topics:
-
-- Repository structure
-- Transaction pattern
-- Raw SQL usage
-- Migration workflow
-- Combined pgvector + PostGIS queries
+- **Config:** `apps/api/drizzle.config.ts` — PostgreSQL dialect, schema at `src/database/schema/index.ts`, migrations output to `drizzle/`.
+- **Runtime client:** `DatabaseModule` provides `DRIZZLE` (and `PG_POOL`) via `AppConfigService.databaseUrl`.
+- **CLI scripts** (run from repo root with `--filter api`):
+  - `pnpm --filter api db:generate`
+  - `pnpm --filter api db:migrate`
+  - `pnpm --filter api db:studio`
+- **No schema in Phase 1** — tables arrive in build-plan item 02.
 
 ## Rules
 
@@ -113,16 +111,14 @@ Backend application framework.
 
 ## Project Pattern
 
-_To be documented after implementation._
-
-Example topics:
-
-- Module layout
-- Dependency injection
-- ConfigModule
-- Exception filters
-- Guards
-- Interceptors
+- **App:** `apps/api` — NestJS 11, TypeScript 6.0.2 (Nest CLI requirement; web/types use TS 7).
+- **Build:** SWC via `nest-cli.json` (`builder: swc`, `typeCheck: true`); output at `dist/src/main.js`.
+- **Global prefix:** `/api` — all routes (e.g. `GET /api/health`).
+- **Swagger:** `/api/docs` — bootstrapped in `src/main.ts`.
+- **Config:** `AppConfigModule` + `AppConfigService` under `src/common/config/` — Zod-validated env on boot; **never** read `process.env` outside config layer.
+- **Database tooling:** Drizzle client via `DatabaseModule` (`DRIZZLE` token); schema placeholder at `src/database/schema/index.ts` until build-plan item 02.
+- **Env:** copy `apps/api/.env.example` → `.env` (gitignored).
+- **Scripts:** `dev`, `build`, `typecheck`, `lint`, `db:generate`, `db:migrate`, `db:studio`.
 
 ---
 
@@ -134,16 +130,12 @@ Frontend framework.
 
 ## Project Pattern
 
-_To be documented after implementation._
-
-Example topics:
-
-- Server Components
-- Client Components
-- Route groups
-- Data fetching
-- Server Actions
-- API consumption
+- **App Router** under `apps/web/app/` (no `src/` directory).
+- **Server Components by default**; add `"use client"` only when hooks or browser APIs are required.
+- **Root layout** (`app/layout.tsx`): loads fonts via `next/font/google`, imports `globals.css`, wraps children in `Providers`.
+- **Monorepo:** `next.config.ts` sets `outputFileTracingRoot` and `turbopack.root` to the repo root; `experimental.useTypeScriptCli: true` for TypeScript 7 build checks.
+- **Path alias:** `@/*` → `apps/web/*` (see `tsconfig.json`).
+- **Env:** copy `apps/web/.env.example` → `.env.local`; public API URL via `NEXT_PUBLIC_API_URL`.
 
 ---
 
@@ -334,14 +326,12 @@ Styling.
 
 ## Project Pattern
 
-_To be documented after implementation._
-
-Example topics:
-
-- Layout patterns
-- Responsive conventions
-- CSS variables
-- Component spacing
+- **Tailwind CSS v4** via `@tailwindcss/postcss` (`postcss.config.mjs`).
+- **All design tokens** live in `apps/web/app/globals.css` using `@theme` — never in `tailwind.config.ts`.
+- Token names and architecture: `context/ui-tokens.md`.
+- Use semantic utilities (`bg-paper`, `text-on-surface`, `font-display`) — never raw Tailwind palette classes or hardcoded hex.
+- Token CSS variable syntax: `context/ui-registry.md` → CSS variable utilities.
+- shadcn/ui adapter variables in `:root` map onto semantic tokens; see `context/ui-registry.md`.
 
 ---
 
@@ -353,13 +343,40 @@ UI component library.
 
 ## Project Pattern
 
-_To be documented after implementation._
+- Initialized in `apps/web/components.json` (style: `new-york`, RSC enabled, CSS variables mode, Tailwind v4).
+- Add components from `apps/web`: `pnpm dlx shadcn@latest add <component>`.
+- Components install to `components/ui/`; shared helper at `lib/utils.ts` (`cn()`).
+- Theme uses LocalScout semantic tokens via the adapter in `globals.css` — do not replace with shadcn default palette.
+- Mapping table: `context/ui-registry.md` → shadcn token adapter.
 
-Example topics:
+---
 
-- Component customization
-- Theme overrides
-- Shared wrappers
+# TanStack Query
+
+**Purpose**
+
+Client-side server-state caching.
+
+## Project Pattern
+
+- `QueryClientProvider` lives in `apps/web/components/providers.tsx`.
+- Import `Providers` from the root layout only — do not create additional query clients in feature code.
+- Default options: 60s stale time, no refetch on window focus (tuned when API wiring begins).
+
+---
+
+# Biome
+
+**Purpose**
+
+Monorepo-wide lint and format (replaces ESLint + Prettier).
+
+## Project Pattern
+
+- Root config: `biome.json` — applies to `apps/*` and `packages/*`.
+- Scripts: `pnpm run lint` (Turbo → per-package `biome check`), `pnpm run format` (`biome format --write .`).
+- CSS: `css.parser.tailwindDirectives: true` for Tailwind v4 `@theme` in `globals.css`.
+- **TypeScript 7:** Biome uses its own parser and does not import the `typescript` package JS API. Next.js build uses `experimental.useTypeScriptCli: true` because TS 7 removed `lib/typescript.js`.
 
 ---
 

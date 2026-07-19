@@ -345,12 +345,14 @@ Always:
 - use semantic utility classes
 - reference tokens from `@theme`
 - add reusable design values to `ui-tokens.md`
+- use **Tailwind v4 CSS variable shorthand** for token refs — see `ui-registry.md` → CSS variable utilities
 
 Never:
 
 - use raw Tailwind color utilities
 - hardcode design values already represented by tokens
 - define design tokens in `tailwind.config.ts`
+- use `utility-[var(--token)]` when `utility-(--token)` applies
 
 ---
 

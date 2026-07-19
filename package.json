@@ -1,0 +1,35 @@
+{
+  "name": "localscout",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-powered local business discovery",
+  "packageManager": "pnpm@10.30.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KhanAnupamShafi/local-scout.git"
+  },
+  "keywords": [],
+  "author": "Khan Anupam Shafi",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/KhanAnupamShafi/local-scout/issues"
+  },
+  "homepage": "https://github.com/KhanAnupamShafi/local-scout#readme",
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "format": "biome format --write .",
+    "typecheck": "turbo typecheck",
+    "check": "turbo lint typecheck build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.4",
+    "turbo": "^2.10.5",
+    "typescript": "7.0.2"
+  }
+}
