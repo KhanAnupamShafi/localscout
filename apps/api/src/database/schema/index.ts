@@ -1,3 +1,15 @@
-// Schema tables are added in build-plan item "02 Initial Database Schema & Migration Workflow".
-
-export {};
+export * from "./amenities";
+export * from "./business-amenities";
+export * from "./business-categories";
+export * from "./business-embeddings";
+export * from "./businesses";
+export * from "./categories";
+export * from "./columns";
+export * from "./enums";
+export * from "./geometry";
+export * from "./ownership-claims";
+export * from "./relations";
+export * from "./review-replies";
+export * from "./reviews";
+export * from "./search-logs";
+export * from "./users";

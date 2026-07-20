@@ -67,13 +67,50 @@ Used only inside repositories.
 
 ## Project Pattern
 
-- **Config:** `apps/api/drizzle.config.ts` — PostgreSQL dialect, schema at `src/database/schema/index.ts`, migrations output to `drizzle/`.
-- **Runtime client:** `DatabaseModule` provides `DRIZZLE` (and `PG_POOL`) via `AppConfigService.databaseUrl`.
+- **Config:** `apps/api/drizzle.config.ts` — PostgreSQL dialect, schema at `src/database/schema/index.ts`, migrations output to `apps/api/drizzle/`. Reuses `envSchema` from `src/config/env.schema.ts`; loads `.env` via `dotenv/config` for CLI runs.
+- **Runtime client:** global `DatabaseModule` exports `DatabaseService` — inject it in repositories and use `.db` (typed Drizzle client) or `.pool` (node-postgres `Pool`). Schema uses `casing: "snake_case"`.
+- **Schema layout:** one file per table under `src/database/schema/` (`users.ts`, `businesses.ts`, …), shared helpers in `columns.ts` / `enums.ts` / `geometry.ts`, relations in `relations.ts`, barrel export in `index.ts`.
 - **CLI scripts** (run from repo root with `--filter api`):
-  - `pnpm --filter api db:generate`
+  - `pnpm --filter api db:generate --name <migration_name>`
   - `pnpm --filter api db:migrate`
   - `pnpm --filter api db:studio`
-- **No schema in Phase 1** — tables arrive in build-plan item 02.
+- **Prerequisite:** Docker Postgres must be running (`docker compose up -d`). Use the port in `DATABASE_URL` (default **5434** on the host — avoids conflict with a native Postgres on 5432).
+
+## Initial schema (build-plan 02)
+
+Tables: `users`, `businesses`, `business_embeddings`, `ownership_claims`, `reviews`, `review_replies`, `search_logs`, `amenities`, `categories`, `business_amenities`, `business_categories`.
+
+Taxonomy: canonical amenity and category slugs live in lookup tables; businesses link via junction tables (many-to-many). Migration `0001_business_taxonomy_and_amenities` seeds MVP slugs aligned with `product-model.md` search examples (Wi-Fi, parking, outdoor seating, etc.). Embedding generation aggregates joined labels — see `project-overview.md`.
+
+Extensions (`postgis`, `vector`) are enabled by `docker/postgres/init/01-extensions.sql` on first container init — not in Drizzle migrations.
+
+Special columns:
+
+- `businesses.location` — `geometry(Point, 4326)` via custom type in `geometry.ts`; GiST index.
+- `business_embeddings.embedding` — `vector(1536)` (OpenAI `text-embedding-3-small`); HNSW cosine index; one row per business (`business_id` unique).
+
+## Migration workflow
+
+1. Edit schema under `src/database/schema/`.
+2. Ensure Docker Postgres is up and `apps/api/.env` `DATABASE_URL` points at the Docker instance (not native Postgres on 5432).
+3. Generate: `pnpm --filter api db:generate --name <descriptive_name>`.
+4. Review SQL in `apps/api/drizzle/<timestamp>_<name>.sql`.
+5. Apply: `pnpm --filter api db:migrate`.
+6. Commit schema + generated migration + `drizzle/meta/` together.
+
+Never use `drizzle-kit push` against shared or production databases.
+
+## Rollback procedures
+
+Drizzle Kit does not auto-rollback. Use one of:
+
+| Scenario | Procedure |
+| -------- | --------- |
+| **Dev — reset everything** | `docker compose down -v`, `docker compose up -d`, `pnpm --filter api db:migrate` |
+| **Dev — undo last migration only** | Write and run manual down SQL (reverse the migration file), then delete the row from `drizzle.__drizzle_migrations` for that migration, or reset volumes as above |
+| **Production** | Restore from backup; do not run ad-hoc down SQL without a reviewed rollback script |
+
+Before applying migrations in any shared environment, review generated SQL and take a backup.
 
 ## Rules
 
@@ -91,15 +128,18 @@ Primary database.
 
 ## Project Pattern
 
-_To be documented after implementation._
+- **Runtime:** Docker Compose service `postgres` — custom PG18 image with PostGIS + pgvector (`docker/postgres/Dockerfile`).
+- **Host port:** `5434` by default (mapped to container `5432`). Native Postgres often binds `localhost:5432`; always verify `DATABASE_URL` hits Docker, not the host install.
+- **Extensions:** `postgis`, `vector` — created on first DB init via `docker/postgres/init/01-extensions.sql`.
+- **Connection:** `DATABASE_URL` in `apps/api/.env` — consumed by `DatabaseService` (runtime) and `drizzle.config.ts` (CLI).
 
-Example topics:
+## Schema conventions
 
-- Extensions
-- Index strategy
-- Full-text search
-- PostGIS usage
-- pgvector usage
+- Plural snake_case table names; UUID primary keys; `created_at` / `updated_at` / `deleted_at` where applicable (see `code-standards.md`).
+- Foreign keys indexed; search/geo/vector columns indexed (GiST for `location`, HNSW for `embedding`).
+- Enums: `user_role`, `ownership_claim_status`, `review_status`.
+
+Full-text search and RLS policies are added in later build-plan steps — not in the initial migration.
 
 ---
 
@@ -115,9 +155,9 @@ Backend application framework.
 - **Build:** SWC via `nest-cli.json` (`builder: swc`, `typeCheck: true`); output at `dist/src/main.js`.
 - **Global prefix:** `/api` — all routes (e.g. `GET /api/health`).
 - **Swagger:** `/api/docs` — bootstrapped in `src/main.ts`.
-- **Config:** `AppConfigModule` + `AppConfigService` under `src/common/config/` — Zod-validated env on boot; **never** read `process.env` outside config layer.
-- **Database tooling:** Drizzle client via `DatabaseModule` (`DRIZZLE` token); schema placeholder at `src/database/schema/index.ts` until build-plan item 02.
-- **Env:** copy `apps/api/.env.example` → `.env` (gitignored).
+- **Config:** `ConfigModule.forRoot` with Zod-validated `envSchema` (`src/config/env.schema.ts`) loaded via `configuration.ts`. Inject `ConfigService<Env, true>` — **never** read `process.env` in business code.
+- **Database:** global `DatabaseModule` exports `DatabaseService` (`src/database/database.service.ts`). Inject `DatabaseService` and use `.db` / `.pool` — no DI tokens.
+- **Env:** copy `apps/api/.env.example` → `.env` (gitignored). Ensure `DATABASE_URL` uses the Docker Postgres port (default `5434`).
 - **Scripts:** `dev`, `build`, `typecheck`, `lint`, `db:generate`, `db:migrate`, `db:studio`.
 
 ---

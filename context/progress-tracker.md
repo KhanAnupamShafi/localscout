@@ -28,16 +28,16 @@ Update this file whenever a feature is completed.
 **Current Phase:** Phase 1 — Foundation
 
 **Current Task:**
-Monorepo scaffold
+Authentication & authorization (Step 03)
 
 **Last Completed:**
-NestJS API scaffold (`apps/api`): ConfigModule, Swagger, `/api/health`, Drizzle wiring
+Initial database schema + first Drizzle migration (`0000_initial_schema`)
 
 **Next Task:**
-Docker Compose infrastructure (Step 4)
+JWT authentication, refresh tokens, role-based authorization (Step 03)
 
 **Overall Progress:**
-~40%
+~60%
 
 ---
 
@@ -48,12 +48,12 @@ Docker Compose infrastructure (Step 4)
 | Monorepo scaffold        | ✅     |
 | Next.js App Router setup | ✅     |
 | NestJS API setup         | ✅     |
-| Docker Compose           | ⬜     |
-| PostgreSQL + Redis       | ⬜     |
-| Enable pgvector          | ⬜     |
-| Enable PostGIS           | ⬜     |
-| Initial database schema  | ⬜     |
-| Drizzle migrations       | ⬜     |
+| Docker Compose           | ✅     |
+| PostgreSQL + Redis       | ✅     |
+| Enable pgvector          | ✅     |
+| Enable PostGIS           | ✅     |
+| Initial database schema  | ✅     |
+| Drizzle migrations       | ✅     |
 | JWT Authentication       | ⬜     |
 | Refresh Tokens           | ⬜     |
 | Role-based Authorization | ⬜     |
@@ -192,6 +192,9 @@ Example:
 | 2026-07-15 | Switched package manager from npm workspaces to **pnpm** (`pnpm-workspace.yaml`, root `packageManager: pnpm@10.30.0`). Default pnpm linker (not `node-linker=hoisted`). |
 | 2026-07-15 | **Next.js 16.3.0-preview.6** + `experimental.useTypeScriptCli: true` required for **TypeScript 7.0.2** — TS 7 removed `lib/typescript.js`; Next 16.2.10 auto-install loop was a symptom, not a pnpm/npm issue. |
 | 2026-07-19 | **API config/database scaffold:** Zod env in `src/config/` with `configuration.ts` loader; `DatabaseService` + typed `drizzle.ts` in `src/database/`; drizzle.config reuses `envSchema`; removed `common/config` and token-based `DRIZZLE`/`PG_POOL` providers. |
+| 2026-07-20 | **Docker Compose:** custom PG18 image via pglayers (`pgvector` + `postgis`); Redis 8 alpine; root `.env.example`; PG18+ requires volume mount at `/var/lib/postgresql` (not `/var/lib/postgresql/data`). |
+| 2026-07-20 | **Initial schema:** Drizzle tables for users, businesses, business_embeddings, ownership_claims, reviews, review_replies, search_logs; migration `0000_initial_schema`; Docker Postgres host port **5434** (native Postgres often occupies 5432). |
+| 2026-07-20 | **Business taxonomy:** replaced `businesses.category` varchar with `categories` + `business_categories` and `amenities` + `business_amenities` junction tables; seeded MVP slugs in `0001_business_taxonomy_and_amenities`. |
 
 Once a decision becomes permanent architecture, move it into
 `architecture.md` and remove it from this section.
