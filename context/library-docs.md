@@ -78,7 +78,7 @@ Used only inside repositories.
 
 ## Initial schema (build-plan 02)
 
-Tables: `users`, `businesses`, `business_embeddings`, `ownership_claims`, `reviews`, `review_replies`, `search_logs`, `amenities`, `categories`, `business_amenities`, `business_categories`.
+Tables: `users`, `businesses`, `business_embeddings`, `ownership_claims`, `reviews`, `review_replies`, `search_logs`, `amenities`, `categories`, `business_amenities`, `business_categories`, `refresh_tokens`.
 
 Taxonomy: canonical amenity and category slugs live in lookup tables; businesses link via junction tables (many-to-many). Migration `0001_business_taxonomy_and_amenities` seeds MVP slugs aligned with `product-model.md` search examples (Wi-Fi, parking, outdoor seating, etc.). Embedding generation aggregates joined labels — see `project-overview.md`.
 
@@ -133,13 +133,25 @@ Primary database.
 - **Extensions:** `postgis`, `vector` — created on first DB init via `docker/postgres/init/01-extensions.sql`.
 - **Connection:** `DATABASE_URL` in `apps/api/.env` — consumed by `DatabaseService` (runtime) and `drizzle.config.ts` (CLI).
 
+## Browsing data (dev)
+
+Postgres runs in Docker but is reachable on the host at port **5434** — any standard client can connect.
+
+| Tool | How |
+| ---- | --- |
+| **Drizzle Studio** (project default) | `pnpm --filter api db:studio` — opens a web UI for tables/rows using the Drizzle schema. Requires Docker Postgres up and `apps/api/.env` set. |
+| **pgAdmin / DBeaver / TablePlus / Postico** | Connect to `localhost:5434`, database `localscout`, user/password from root `.env` (defaults `localscout` / `localscout`). |
+| **psql** | `docker exec -it localscout-postgres psql -U localscout -d localscout` |
+
+Drizzle Studio is schema-aware and lightweight; pgAdmin-style tools are better for ad-hoc SQL and ER diagrams. No extra Docker service is required unless you prefer pgAdmin in Compose.
+
 ## Schema conventions
 
 - Plural snake_case table names; UUID primary keys; `created_at` / `updated_at` / `deleted_at` where applicable (see `code-standards.md`).
 - Foreign keys indexed; search/geo/vector columns indexed (GiST for `location`, HNSW for `embedding`).
 - Enums: `user_role`, `ownership_claim_status`, `review_status`.
 
-Full-text search and RLS policies are added in later build-plan steps — not in the initial migration.
+Row-Level Security policies are in migration `0003_row_level_security.sql` (Step 04).
 
 ---
 
@@ -159,6 +171,33 @@ Backend application framework.
 - **Database:** global `DatabaseModule` exports `DatabaseService` (`src/database/database.service.ts`). Inject `DatabaseService` and use `.db` / `.pool` — no DI tokens.
 - **Env:** copy `apps/api/.env.example` → `.env` (gitignored). Ensure `DATABASE_URL` uses the Docker Postgres port (default `5434`).
 - **Scripts:** `dev`, `build`, `typecheck`, `lint`, `db:generate`, `db:migrate`, `db:studio`.
+- **Deferred bootstrap** (documented in `architecture.md`): global response envelope, URI versioning, shutdown hooks, CORS, Helmet, compression, cookie parser, `useContainer` — not wired in `main.ts` during Phase 1.
+
+## Auth module
+
+- **Module:** `src/auth/` — register, login, refresh, logout, and `GET /auth/me`.
+- **Users data access:** `src/users/users.repository.ts` — email lookup and user creation; exported via `UsersModule`.
+- **Refresh tokens:** `src/auth/auth.repository.ts` — opaque tokens stored as SHA-256 hashes in `refresh_tokens`; rotated on refresh, revoked on logout.
+- **Auth transactions:** `register` wraps user insert + refresh token insert in one transaction. `refresh` atomically revokes via `UPDATE ... WHERE revoked_at IS NULL RETURNING` then inserts the replacement token in the same transaction — concurrent refresh races yield one success.
+- **Email normalization:** repositories lowercase email on every lookup and insert; services normalize before existence checks.
+- **Passwords:** bcrypt (12 rounds) in `AuthService`; never log tokens or password hashes.
+- **JWT access token payload:** `{ sub, email, role }` — validated by `JwtStrategy`; short-lived (default `15m`).
+- **Global guards:** `JwtAuthGuard` (Passport JWT) + `RolesGuard` registered as `APP_GUARD` in `AuthModule`. Routes opt out with `@Public()` from `src/common/decorators/public.decorator.ts`. Role checks use `@Roles('administrator')` from `src/auth/decorators/roles.decorator.ts`.
+- **Authenticated request user:** inject with `@CurrentUser()` — shape `{ id, email, role }`.
+- **Env:** `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` (min 32 chars), `JWT_ACCESS_EXPIRES_IN`, `JWT_REFRESH_EXPIRES_IN` in `env.schema.ts`.
+- **Swagger:** Bearer auth enabled in `main.ts`; use **Authorize** in `/api/docs` for protected routes.
+- **Shared types:** `@localscout/types` exports `AuthResponse`, `AuthUser`, `UserRole`.
+- **Deferred auth hardening:** bcrypt rounds env config (`BCRYPT_ROUNDS`), per-session logout vs logout-all — add when product requires (see `architecture.md` deferred table).
+
+## Row-Level Security
+
+- **Migration:** `apps/api/drizzle/0003_row_level_security.sql` — enables RLS on `reviews`, `businesses`, `ownership_claims` with `FORCE ROW LEVEL SECURITY`.
+- **Session context:** `DatabaseService.withRlsContext()` — transaction-local `set_config(..., true)` via private `applyRlsContext()`. **Only** services touching RLS-protected tables call this; auth and other non-RLS modules use `database.db` directly.
+- **Bypass:** pass `{ bypass: true }` for workers, importers, migrations; `{ role: 'administrator' }` also sets bypass at the app layer. PostgreSQL policies check `app.bypass_rls` only — not JWT roles.
+- **Auth tables:** `users` and `refresh_tokens` have no RLS — auth repositories keep using `database.db` directly.
+- **RLS-protected repositories:** no RLS awareness — services pass the transaction client from `withRlsContext()` as `DbExecutor` when needed.
+- **Transactions:** services own `db.transaction()` scope; repositories accept optional `executor: DbExecutor = this.database.db` on methods that join multi-write flows (add when needed — ownership approval, business deletion).
+- **Deferred database ops:** pool tuning, pool error logging, readiness DB ping — Phase 7–9 (see `architecture.md`).
 
 ---
 

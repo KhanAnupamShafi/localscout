@@ -28,16 +28,16 @@ Update this file whenever a feature is completed.
 **Current Phase:** Phase 1 — Foundation
 
 **Current Task:**
-Authentication & authorization (Step 03)
+PostgreSQL row-level security policies (Step 04)
 
 **Last Completed:**
-Initial database schema + first Drizzle migration (`0000_initial_schema`)
+Role-based Authorization (Step 03)
 
 **Next Task:**
-JWT authentication, refresh tokens, role-based authorization (Step 03)
+Homepage with mock data (Step 05)
 
 **Overall Progress:**
-~60%
+~70%
 
 ---
 
@@ -54,10 +54,10 @@ JWT authentication, refresh tokens, role-based authorization (Step 03)
 | Enable PostGIS           | ✅     |
 | Initial database schema  | ✅     |
 | Drizzle migrations       | ✅     |
-| JWT Authentication       | ⬜     |
-| Refresh Tokens           | ⬜     |
-| Role-based Authorization | ⬜     |
-| PostgreSQL RLS           | ⬜     |
+| JWT Authentication       | ✅     |
+| Refresh Tokens           | ✅     |
+| Role-based Authorization | ✅     |
+| PostgreSQL RLS           | 🔄     |
 | Homepage (mock data)     | ⬜     |
 
 ---
@@ -195,6 +195,8 @@ Example:
 | 2026-07-20 | **Docker Compose:** custom PG18 image via pglayers (`pgvector` + `postgis`); Redis 8 alpine; root `.env.example`; PG18+ requires volume mount at `/var/lib/postgresql` (not `/var/lib/postgresql/data`). |
 | 2026-07-20 | **Initial schema:** Drizzle tables for users, businesses, business_embeddings, ownership_claims, reviews, review_replies, search_logs; migration `0000_initial_schema`; Docker Postgres host port **5434** (native Postgres often occupies 5432). |
 | 2026-07-20 | **Business taxonomy:** replaced `businesses.category` varchar with `categories` + `business_categories` and `amenities` + `business_amenities` junction tables; seeded MVP slugs in `0001_business_taxonomy_and_amenities`. |
+| 2026-07-21 | **Row-Level Security (Step 04):** migration `0003_row_level_security.sql` — RLS + FORCE on `reviews`, `businesses`, `ownership_claims`; `app` schema helpers; `DatabaseService.withRlsContext()`; e2e `test/rls.e2e-spec.ts`. Deferred bootstrap/database hardening documented in `architecture.md`. |
+| 2026-07-20 | **Authentication (Step 03):** NestJS `auth` module — register/login/refresh/logout/me; JWT access tokens + opaque refresh tokens (SHA-256 hashed in `refresh_tokens` table); global `JwtAuthGuard` with `@Public()` bypass; `RolesGuard` with `@Roles()`; bcrypt password hashing; migration `0002_refresh_tokens`. |
 
 Once a decision becomes permanent architecture, move it into
 `architecture.md` and remove it from this section.

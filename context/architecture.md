@@ -412,6 +412,55 @@ Authentication and authorization are enforced at multiple layers to provide defe
 - PostgreSQL Row-Level Security (RLS) enforces ownership at the database layer
 - NestJS guards provide endpoint-level authorization before requests reach business logic
 
+#### Row-Level Security (Step 04)
+
+RLS is enabled with **FORCE ROW LEVEL SECURITY** on `reviews`, `businesses`, and `ownership_claims` so policies apply even when the API connects as the table owner.
+
+Session context is set per transaction via PostgreSQL `set_config`:
+
+| Setting | Purpose |
+| ------- | ------- |
+| `app.current_user_id` | Authenticated user's UUID |
+| `app.user_role` | JWT role (`user`, `business_owner`, `administrator`) |
+| `app.bypass_rls` | Explicit bypass flag for migrations, workers, or service paths |
+
+Helper functions in the `app` schema (`app.rls_bypass()`, `app.current_user_id()`) centralize policy checks. Both use `current_setting(..., true)` so missing settings return `NULL` instead of throwing. Policies consult **`app.bypass_rls` only** — not JWT roles. The application sets `app.bypass_rls = true` for administrators, workers, importers, migrations, and other service paths that pass `{ bypass: true }`.
+
+**Who calls `withRlsContext()`:** only services that touch RLS-protected tables (`ReviewService`, `BusinessService`, ownership flows, etc.). `AuthService` and other modules that hit non-RLS tables (`users`, `refresh_tokens`) use `database.db` directly — do not wrap every request in RLS context.
+
+Repositories never call `set_config` or know RLS exists; they receive a Drizzle executor (`db` or transaction client) from the service.
+
+`DatabaseService.withRlsContext()` opens a transaction, applies session variables via private `applyRlsContext()`, and passes the transaction client to the callback. Additional settings (audit id, request id, etc.) belong in `applyRlsContext()` only.
+
+Policy summary:
+
+- **reviews** — users mutate rows where `user_id` matches; published, non-deleted reviews are readable by anyone; bypass flag skips restrictions.
+- **businesses** — active, non-deleted businesses are publicly readable; owners mutate rows where `owner_id` matches; inserts require bypass (admin/import paths).
+- **ownership_claims** — users read and mutate their own claims; bypass flag required for admin claim approval.
+
+Tables without RLS in Phase 1 (`users`, `refresh_tokens`, taxonomy lookups, etc.) are unaffected. Auth flows continue to use `database.db` directly.
+
+Repository methods that participate in multi-table transactions will accept an optional `DbExecutor` (`db` or transaction client) — add the parameter when the first multi-write service flow lands (ownership approval, business deletion).
+
+#### Deferred API and database hardening
+
+Not required in Phase 1; add when the listed phase begins:
+
+| Item | Phase | Notes |
+| ---- | ----- | ----- |
+| `{ success, data/error }` response envelope + global exception filter | Before frontend API integration (Step 05+) | Implement interceptor and filter together |
+| URI versioning (`/api/v1/...`) | When a breaking public API change is needed | Routes use `/api/...` until then |
+| `enableShutdownHooks()` | Phase 9 deployment | `DatabaseService.onModuleDestroy` already closes the pool |
+| CORS | Phase 8 | Required when `apps/web` calls the API from the browser |
+| Helmet, compression | Phase 8–9 | Production hardening |
+| Cookie parser | Only if refresh tokens move to httpOnly cookies | Body-based refresh tokens today |
+| `useContainer` for class-validator DI | When custom `@ValidatorConstraint` classes need services | Built-in decorators only today |
+| Pool tuning (`max`, idle/connection timeouts) | Phase 9 | Env-driven; account for API + worker pools |
+| Readiness health check (`SELECT 1`) | Phase 9 | `/api/health` is liveness-only today |
+| Pool `error` event logging | Phase 7–9 | Structured log once OpenTelemetry lands |
+| Bcrypt rounds env config | Phase 9 | Hardcoded 12 rounds in `AuthService` today |
+| Per-session logout (`logoutCurrentSession`) | When refresh-in-cookie or multi-device UX ships | `logout` revokes all refresh tokens today |
+
 ### Input Validation
 
 - `class-validator` on every NestJS DTO

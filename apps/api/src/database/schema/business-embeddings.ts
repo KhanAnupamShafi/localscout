@@ -11,9 +11,7 @@ export const businessEmbeddings = pgTable(
       .unique()
       .references(() => businesses.id, { onDelete: "cascade" }),
     embedding: vector("embeddings", { dimensions: 1536 }).notNull(),
-    model: varchar("model", { length: 64 })
-      .default("text-embedding-3-small")
-      .notNull(),
+    model: varchar("model", { length: 64 }).default("text-embedding-3-small").notNull(),
     createdAt: createdAtColumn,
     updatedAt: updatedAtColumn,
   },

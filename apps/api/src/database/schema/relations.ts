@@ -6,6 +6,7 @@ import { businessEmbeddings } from "./business-embeddings";
 import { businesses } from "./businesses";
 import { categories } from "./categories";
 import { ownershipClaims } from "./ownership-claims";
+import { refreshTokens } from "./refresh-tokens";
 import { reviewReplies } from "./review-replies";
 import { reviews } from "./reviews";
 import { searchLogs } from "./search-logs";
@@ -43,10 +44,19 @@ export const businessCategoriesRelations = relations(businessCategories, ({ one 
 
 export const usersRelations = relations(users, ({ many }) => ({
   ownedBusinesses: many(businesses),
-  ownershipClaims: many(ownershipClaims),
+  ownershipClaims: many(ownershipClaims, { relationName: "claimant" }),
+  reviewedOwnershipClaims: many(ownershipClaims, { relationName: "reviewer" }),
+  refreshTokens: many(refreshTokens),
   reviews: many(reviews),
   reviewReplies: many(reviewReplies),
   searchLogs: many(searchLogs),
+}));
+
+export const refreshTokensRelations = relations(refreshTokens, ({ one }) => ({
+  user: one(users, {
+    fields: [refreshTokens.userId],
+    references: [users.id],
+  }),
 }));
 
 export const businessesRelations = relations(businesses, ({ one, many }) => ({
@@ -80,10 +90,12 @@ export const ownershipClaimsRelations = relations(ownershipClaims, ({ one }) => 
   user: one(users, {
     fields: [ownershipClaims.userId],
     references: [users.id],
+    relationName: "claimant",
   }),
   reviewedBy: one(users, {
     fields: [ownershipClaims.reviewedById],
     references: [users.id],
+    relationName: "reviewer",
   }),
 }));
 

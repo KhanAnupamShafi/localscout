@@ -12,7 +12,11 @@ const bootstrap = async (): Promise<void> => {
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
+      forbidNonWhitelisted: true,
       transform: true,
+      transformOptions: {
+        enableImplicitConversion: true,
+      },
     }),
   );
 
@@ -20,6 +24,7 @@ const bootstrap = async (): Promise<void> => {
     .setTitle("LocalScout API")
     .setDescription("AI-powered local business discovery")
     .setVersion("0.1.0")
+    .addBearerAuth()
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);

@@ -1,5 +1,6 @@
 import { Controller, Get } from "@nestjs/common";
 import { ApiOkResponse, ApiTags } from "@nestjs/swagger";
+import { Public } from "../decorators/public.decorator";
 
 type HealthResponse = {
   status: "ok";
@@ -10,6 +11,7 @@ type HealthResponse = {
 @Controller("health")
 export class HealthController {
   @Get()
+  @Public()
   @ApiOkResponse({
     description: "Service health check",
     schema: {
